@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT || 8080);
-const KEY = 'rp7m4x9q2v6k8s3t5w1z';
+const KEY = process.env.RELAY_KEY || '';
 
 let client = null;
 const pending = new Map();
@@ -61,7 +61,7 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 * 1024 }
 server.on('upgrade', (req, socket, head) => {
   let u;
   try { u = new URL(req.url, 'http://x'); } catch { socket.destroy(); return; }
-  if (u.pathname !== '/__tunnel' || u.searchParams.get('key') !== KEY) {
+  if (u.pathname !== '/__tunnel' || !KEY || u.searchParams.get('key') !== KEY) {
     socket.destroy();
     return;
   }
